@@ -4,5 +4,5 @@
    NUNCA coloque aqui a chave "service_role". */
 window.CENTRAL_CONFIG={
  supabaseUrl:'https://udmqwzahvzceeinsnxtu.supabase.co',
- supabaseAnonKey:'COLE_AQUI_A_CHAVE_ANON'
+ supabaseAnonKey:'sb_publishable_OLx_cl6BI1ZwYy8K04fX3w_ejZ4cf25'
 };
