@@ -41,9 +41,6 @@ body = s.index('<body')
 k = s.rindex('</style>', 0, body)
 s = s[:k] + CSS + s[k:]
 
-GLASS = (root / 'tools' / 'glass.css').read_text()
-i = s.rindex('</body>')
-s = s[:i] + '<style>' + GLASS + '</style>\n' + s[i:]
 SW = '''<script>
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').then(r=>{setInterval(()=>r.update(),60*60*1000)}).catch(()=>{})});
  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
