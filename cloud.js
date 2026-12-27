@@ -10,7 +10,7 @@
  const okPath=p=>/^[A-Za-z0-9_-]{1,120}\/[A-Za-z0-9_-]{1,160}$/.test(p);
  let sb=null,uid=null,email='',loadedRes,loaded=new Promise(r=>loadedRes=r);
  const rows=new Map(),colL=new Map(),docL=new Map();
- window.CENTRAL_CLOUD={get email(){return email},signOut:async()=>{try{await sb.auth.signOut()}catch(e){}try{sessionStorage.clear()}catch(e){}location.reload()}};
+ window.CENTRAL_CLOUD={get email(){return email},setPassword:async pw=>{const{error}=await sb.auth.updateUser({password:pw});if(error)throw error},signOut:async()=>{try{await sb.auth.signOut()}catch(e){}try{sessionStorage.clear()}catch(e){}location.reload()}};
 
  /* ---------- tela de login ---------- */
  const css=`#cl{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 0% 0%,#8905bc 0%,#4a0a63 40%,#20052a 100%);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#20052a}
@@ -51,6 +51,27 @@
    }catch(x){const m=String(x&&x.message||'');err.textContent=/Invalid login/i.test(m)?'E-mail ou senha incorretos.':/confirm/i.test(m)?'Confirme seu e-mail antes de entrar.':/already|registered/i.test(m)?'Esse e-mail já tem conta. Entre com ele.':/Signups not allowed/i.test(m)?'Novos cadastros estão desativados.':/network|fetch/i.test(m)?'Sem conexão. Tente de novo.':(m||'Não deu certo. Tente de novo.')}
    finally{btn.disabled=false}};
  }
+ /* tela de bloqueio da central (só a senha), usada quando o e-mail da conta está no config.js */
+ function lockLogin(msg){
+  const L=document.getElementById('lock'),F=document.getElementById('lockf');if(!L||!F){loginScreen(msg);return}
+  hide();L.hidden=false;
+  const t=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  t('lt','Bem-vinda de volta');t('ld','Digite sua senha para entrar na central.');t('ln','');
+  F.hidden=false;
+  F.innerHTML=`<label class="label">Senha<span class="pw"><input class="input" type="password" name="pw" autocomplete="current-password" required></span></label><p class="lerr" id="lerr"${msg&&msg.ok?' style="color:#15803d"':''}>${msg?msg.t:''}</p><button class="btn">Entrar</button><button type="button" class="btn ghost sm" data-cl="reset" style="justify-self:center">Esqueci a senha</button>`;
+  setTimeout(()=>{const i=F.querySelector('input');i&&i.focus()},60);
+ }
+ let lockBusy=false;
+ document.addEventListener('submit',async e=>{if(uid||!sb||e.target.id!=='lockf'||!C.loginEmail)return;e.preventDefault();e.stopImmediatePropagation();if(lockBusy)return;
+  const F=e.target,err=F.querySelector('#lerr'),btn=F.querySelector('button.btn:not(.ghost)'),pw=(F.querySelector('[name=pw]')||{}).value||'';
+  if(!pw)return;lockBusy=true;err.style.color='';err.textContent='';btn.disabled=true;
+  try{const{error}=await sb.auth.signInWithPassword({email:C.loginEmail,password:pw});if(error)throw error;try{sessionStorage.setItem('ovl-unlocked','1')}catch(x){}
+   F.innerHTML='';document.getElementById('ld').textContent='Abrindo…'}
+  catch(x){const m=String(x&&x.message||'');await new Promise(r=>setTimeout(r,500));err.textContent=/Invalid login/i.test(m)?'Senha incorreta.':/network|fetch/i.test(m)?'Sem conexão. Tente de novo.':(m||'Não deu certo. Tente de novo.');const i=F.querySelector('[name=pw]');if(i){i.value='';i.focus()}}
+  finally{lockBusy=false;btn.disabled=false}},true);
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cl=reset]');if(!b||uid||!sb)return;e.preventDefault();b.disabled=true;
+  try{const{error}=await sb.auth.resetPasswordForEmail(C.loginEmail,{redirectTo:location.origin+location.pathname});if(error)throw error;lockLogin({ok:1,t:'Enviamos um link para o seu e-mail para criar uma senha nova.'})}catch(x){lockLogin({t:'Não consegui enviar o link agora.'})}});
+ const signIn=m=>C.loginEmail?lockLogin(m):loginScreen(m);
  function newPassScreen(){
   show(`<h1>Nova senha</h1><p>Escolha a nova senha da sua conta.</p><form id="clf"><label>Nova senha<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><p class="cerr" id="cle"></p><button>Salvar senha</button></form>`);
   const f=box.querySelector('#clf');f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{const{error}=await sb.auth.updateUser({password:f.pw.value});if(error)throw error;hide();history.replaceState(null,'',location.pathname);location.reload()}catch(x){box.querySelector('#cle').textContent=x.message||'Não deu certo.'}finally{btn.disabled=false}}}
@@ -108,9 +129,9 @@
   sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'central-overlouise-auth'}});
   let booted=false;
   const boot=async s=>{if(booted||!s)return;booted=true;uid=s.user.id;email=s.user.email||'';hide();
-   try{await loadAll();listen();lastSync=Date.now();loadedRes()}catch(e){booted=false;loginScreen({t:'Não consegui carregar seus dados. Verifique a conexão e tente de novo.'})}};
+   try{await loadAll();listen();lastSync=Date.now();loadedRes()}catch(e){booted=false;signIn({t:'Não consegui carregar seus dados. Verifique a conexão e tente de novo.'})}};
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){newPassScreen();return}if(ev==='SIGNED_OUT'){location.reload();return}if(s)boot(s)});
-  const{data}=await sb.auth.getSession();if(data&&data.session){if(!/type=recovery/.test(location.hash))boot(data.session)}else loginScreen();
+  const{data}=await sb.auth.getSession();if(data&&data.session){if(!/type=recovery/.test(location.hash))boot(data.session)}else signIn();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

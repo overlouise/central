@@ -825,7 +825,7 @@ main.addEventListener('submit',async e=>{const f=e.target,k=f.dataset&&f.dataset
  try{const h=await hashPw(cur,cfg.salt,cfg.iter||ITER);
   if(h!==cfg.hash){await new Promise(r=>setTimeout(r,700));err.textContent='A senha atual está incorreta.';f.cur.value='';f.cur.focus();return}
   const nc=await meNewHash(n1);
-  if(k==='central'){await db.doc('config/lock').set(nc);lockCfg=nc}else{await db.doc('config/creditus').set(nc);crCfg=nc}
+  if(k==='central'){await db.doc('config/lock').set(nc);lockCfg=nc;if(window.CENTRAL_CLOUD&&window.CENTRAL_CLOUD.setPassword){try{await window.CENTRAL_CLOUD.setPassword(n1)}catch(x){toast('A senha da central mudou, mas não consegui trocar a da conta. Tente de novo.')}}}else{await db.doc('config/creditus').set(nc);crCfg=nc}
   f.reset();toast(k==='central'?'Senha da central trocada':'Senha do Financeiro trocada');
  }catch(x){err.textContent='Não consegui trocar agora. Tente de novo.'}finally{btn.disabled=false}});
 

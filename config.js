@@ -4,5 +4,6 @@
    NUNCA coloque aqui a chave "service_role". */
 window.CENTRAL_CONFIG={
  supabaseUrl:'https://udmqwzahvzceeinsnxtu.supabase.co',
- supabaseAnonKey:'sb_publishable_OLx_cl6BI1ZwYy8K04fX3w_ejZ4cf25'
+ supabaseAnonKey:'sb_publishable_OLx_cl6BI1ZwYy8K04fX3w_ejZ4cf25',
+ loginEmail:'anahelouisehub@gmail.com'   // conta da central: nos outros aparelhos só a senha é pedida
 };

@@ -1,6 +1,6 @@
 /* Central overlouise — service worker: abre rápido e funciona como app instalado.
    A página sempre tenta buscar a versão nova; sem internet, usa a última guardada. */
-const VERSION='12b17a4f33';
+const VERSION='419ba8ba0d';
 const CACHE='central-'+VERSION;
 const SHELL=['/','/index.html','/cloud.js','/config.js','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png','/icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js'];
