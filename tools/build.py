@@ -24,7 +24,7 @@ rep('<meta name="viewport" content="width=device-width,initial-scale=1">\n<title
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script src="/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="/vendor/supabase.js"></script>
 <script src="/cloud.js"></script>''')
 s = re.sub(r'<meta name="claude:search"[^>]*>\n?', '', s)
 
