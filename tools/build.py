@@ -37,6 +37,13 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 body{-webkit-tap-highlight-color:transparent}
 @media(display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable],.ovtext,.note p,.pgtext{user-select:text;-webkit-user-select:text}}
 '''
+# Plano 2027 (planejador de conteúdo da UNIVETS): plano-base, telas e estilos
+import json as _json
+_base = (root/'tools'/'plano_base.json').read_text().replace('</', '<\\/')
+_pjs = (root/'tools'/'planner.js').read_text()
+assert '</script' not in _pjs.lower()
+rep('\n(async()=>{', '\nconst PL_BASE=' + _base + ';\n' + _pjs + '\n(async()=>{')
+CSS += (root/'tools'/'planner.css').read_text()
 body = s.index('<body')
 k = s.rindex('</style>', 0, body)
 s = s[:k] + CSS + s[k:]
