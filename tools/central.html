@@ -702,7 +702,7 @@ const MODULES=[
  {id:'perfil',label:'Meu perfil',icon:'user',render:perfil,hidden:true},
 ];
 /* módulos que cada projeto pode ativar */
-const PMODS=[{id:'planejamento',label:'Planejamento mensal',desc:'Calendário de conteúdo com todos os dias do mês.'},{id:'arquivos',label:'Arquivos',desc:'Logo, briefing, referências e artes do projeto.'},{id:'planejador',label:'Plano 2027',desc:'Planejador anual de conteúdo da UNIVETS: meses, campanhas, datas e reunião de aprovação.'}];
+const PMODS=[{id:'planejamento',label:'Planejamento mensal',desc:'Calendário de conteúdo com todos os dias do mês.'},{id:'arquivos',label:'Arquivos',desc:'Logo, briefing, referências e artes do projeto.'}];
 const FORMATOS=['Imagem','Carrossel','Reels/Shorts','Stories','Vídeo','Texto','Live'];
 const TIPOS=['Educativo','Prova Social','Institucional','Promocional','Entretenimento','Data comemorativa','Bastidores','Engajamento'];
 const PST=[['ideia','Ideia','#71717a'],['producao','Em produção','#2563eb'],['concluido','Concluído','#ea580c'],['programado','Programado','#7c3aed'],['adiado','Adiado','#dc2626'],['publicado','Publicado','#16a34a']];
@@ -831,7 +831,7 @@ main.addEventListener('submit',async e=>{const f=e.target,k=f.dataset&&f.dataset
 
 
 /* ---- backup completo (projetos, planejamento, financeiro e configurações) ---- */
-const BK_COLS=['projects','plans','creditus','crrec','crfat','crpay','plc','plk','pld','pla','plm','plr','plx'],BK_DOCS=['config/lock','config/profile','config/creditus','crconf/main'];
+const BK_COLS=['projects','plans','creditus','crrec','crfat','crpay'],BK_DOCS=['config/lock','config/profile','config/creditus','crconf/main'];
 function bkOnce(ref){return new Promise((res,rej)=>{let done=false,un=null;const t=setTimeout(()=>{if(!done){done=true;rej(new Error('demorou demais'))}},15000);
  un=ref.onSnapshot(s=>{if(done)return;done=true;clearTimeout(t);res(s);setTimeout(()=>{if(typeof un==='function')un()},0)},e=>{if(!done){done=true;clearTimeout(t);rej(e)}})})}
 async function exportAll(btn){if(!db){toast('Backup indisponível aqui.');return}if(btn)btn.disabled=true;
@@ -980,7 +980,7 @@ function detail(p){
   </div>
  </div>
  ${mods.length?`<nav class="ptabs">${[['','Visão geral'],...PMODS.filter(m=>mods.includes(m.id)).flatMap(m=>m.id==='planejamento'?[[m.id,m.label],['calendario','Calendário']]:[[m.id,m.label]])].map(([k,l])=>`<a href="#p-${esc(p.id)}${k?'-'+k:''}" class="${tabK===k?'on':''}">${esc(l)}</a>`).join('')}</nav>`:''}
- ${onMod==='planejamento'?planHTML(p):onMod==='arquivos'?filesHTML(p):onMod==='planejador'&&typeof plannerHTML==='function'?plannerHTML(p):overview(p)}`;
+ ${onMod==='planejamento'?planHTML(p):onMod==='arquivos'?filesHTML(p):overview(p)}`;
  main.classList.toggle('wide',onPlan);
  if(onPlan){const s=document.querySelector('.pscroll');if(s)s.scrollLeft=sx;fitAll();counts(p)}
 }
